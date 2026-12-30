@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>FrameCheck · 视频美感质检</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="media/signals.js"></script>
+    <script defer src="core.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap head">
+        <div class="brand">
+          <svg viewBox="0 0 36 36" aria-hidden="true">
+            <path
+              d="M14 4H4v10M22 4h10v10M4 22v10h10M32 22v10H22"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="3.3"
+              stroke-linejoin="round"
+            />
+            <path d="m14 11 11 7-11 7Z" fill="currentColor" /></svg
+          >FrameCheck
+        </div>
+        <nav>
+          <button id="bench" class="active">审片台</button
+          ><button id="reports">质检报告 <span id="counter">0</span></button>
+        </nav>
+        <div class="spacer"></div>
+        <span class="status" id="status">离线工作区</span>
+        <button
+          class="icon"
+          data-icon="help"
+          id="help"
+          title="操作说明与快捷键"
+          aria-label="操作说明与快捷键"
+        ></button>
+        <button class="btn" id="open" data-icon="import">导入视频</button>
+        <input id="file" type="file" accept="video/*" multiple hidden />
+      </div>
+    </header>
+    <main class="wrap">
+      <section id="workspace">
+        <div class="queue">
+          <span class="kicker">审片队列</span>
+          <div id="cases"></div>
+          <div class="spacer"></div>
+          <span id="progress"></span>
+        </div>
+        <div class="layout">
+          <div class="left">
+            <article class="viewer">
+              <div class="playerHeading">
+                <h1 id="title"></h1>
+                <div id="versions" class="seg"></div>
+                <div class="spacer"></div>
+                <button id="reference" class="flat" data-icon="book">参考判读</button>
+              </div>
+              <div id="brief" class="brief"><span>任务</span><span id="brief"></span></div>
+              <div id="screen">
+                <div id="stage">
+                  <div id="movies"></div>
+                  <div id="grid" hidden></div>
+                  <div id="regions"></div>
+                </div>
+                <div id="playHint" aria-hidden="true" data-icon="play"></div>
+                <span id="error" hidden>无法解码此视频，请尝试 H.264 MP4 或 VP9 WebM。</span>
+              </div>
+              <div class="tools">
+                <button
+                  class="icon"
+                  id="prev"
+                  data-icon="prev"
+                  title="前一帧 (←)"
+                  aria-label="前一帧"
+                ></button>
+                <button
+                  class="icon"
+                  id="play"
+                  data-icon="play"
+                  title="播放或暂停 (空格)"
+                  aria-label="播放或暂停"
+                ></button>
+                <button
+                  class="icon"
+                  id="next"
+                  data-icon="next"
+                  title="后一帧 (→)"
+                  aria-label="后一帧"
+                ></button>
+                <div class="time">
+                  <b id="now">00:00.00</b> <span>/</span> <span id="duration"></span>
+                </div>
+                <div class="spacer"></div>
+                <select id="speed" title="播放速度" aria-label="播放速度">
+                  <option value=".25">0.25×</option>
+                  <option value=".5">0.5×</option>
+                  <option value="1" selected>1.0×</option>
+                  <option value="1.5">1.5×</option>
+                  <option value="2">2.0×</option>
+                </select>
+                <button
+                  class="icon"
+                  id="thirds"
+                  data-icon="grid"
+                  title="三分网格 (G)"
+                  aria-label="三分网格"
+                  aria-pressed="false"
+                ></button>
+                <button
+                  class="icon"
+                  id="full"
+                  data-icon="full"
+                  title="全屏 (F)"
+                  aria-label="全屏"
+                ></button>
+                <button class="btn add" id="mark" data-icon="pin" title="记录一个时间段和区域 (M)">
+                  标记问题
+                </button>
+              </div>
+              <div class="trackBox">
+                <div id="track">
+                  <canvas id="strip" width="1200" height="60"></canvas>
+                  <div id="pins"></div>
+                  <div id="needle"></div>
+                  <input
+                    id="seek"
+                    type="range"
+                    aria-label="视频位置"
+                    min="0"
+                    max="1"
+                    step="any"
+                    value="0"
+                  />
+                </div>
+                <div id="ticks"></div>
+              </div>
+              <div class="analysis">
+                <div class="row">
+                  <strong>帧信号</strong>
+                  <div class="seg" id="metric">
+                    <button data-type="diff" class="selected">帧间差</button
+                    ><button data-type="luma">平均亮度</button>
+                  </div>
+                  <span class="spacer"></span><span id="reading"></span>
+                </div>
+                <canvas id="plot" width="1200" height="90" title="点击曲线跳转到对应帧"></canvas>
+                <div id="hint"></div>
+              </div>
+            </article>
+            <div class="metadata"><span id="info"></span><span id="storage"></span></div>
+          </div>
+          <aside>
+            <div class="row panelTitle">
+              <h2>人工质检 <span id="versionTag"></span></h2>
+              <div class="spacer"></div>
+              <button class="flat" id="rubric" data-icon="sliders">评分标准</button>
+            </div>
+            <div class="block">
+              <div class="row">
+                <strong>分项评分</strong>
+                <div class="spacer"></div>
+                <span id="rated"></span>
+              </div>
+              <div id="scores"></div>
+              <div id="guidance"></div>
+            </div>
+            <div class="block">
+              <div class="row">
+                <strong>问题记录 <span id="total"></span></strong>
+                <div class="spacer"></div>
+                <button class="flat green" id="another" data-icon="plus">添加</button>
+              </div>
+              <div id="issues"></div>
+            </div>
+            <div class="block">
+              <strong>本版结论</strong>
+              <div id="decisions" class="seg"></div>
+              <textarea
+                id="reason"
+                rows="3"
+                maxlength="600"
+                placeholder="写下判断依据，例如光线如何引导视线、动作是否连续，以及对交付的影响。"
+                aria-label="本版结论依据"
+              ></textarea>
+              <button class="btn primary" id="submit" data-icon="check">保存本版结论</button>
+              <p class="muted" id="notice"></p>
+              <button class="flat" id="resetReview">清空本版，重新练习</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+      <section id="reportView" hidden>
+        <div class="row reportHead">
+          <h1>质检报告</h1>
+          <div class="spacer"></div>
+          <button class="btn" id="json" data-icon="download">JSON</button
+          ><button class="btn primary" id="csv" data-icon="download">导出 CSV</button>
+        </div>
+        <div id="summary"></div>
+        <div id="records"></div>
+      </section>
+    </main>
+    <dialog id="dialog">
+      <div class="row panelTitle">
+        <h2 id="modalTitle"></h2>
+        <div class="spacer"></div>
+        <button class="icon" id="close" data-icon="close" title="关闭" aria-label="关闭"></button>
+      </div>
+      <div id="modalBody"></div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>

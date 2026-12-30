@@ -1,0 +1,120 @@
+{
+  "schema": "FrameCheck/1",
+  "scale": [
+    "构图层次",
+    "光影色彩",
+    "成像细节",
+    "主体一致性",
+    "运动连贯",
+    "任务符合度"
+  ],
+  "exportedAt": "2026-12-30T12:23:44.983Z",
+  "cases": [
+    {
+      "title": "霓虹雨巷",
+      "task": "雨夜，连帽行人撑伞向前走。保留霓虹氛围，动作与曝光要连贯。",
+      "source": "controlled",
+      "preference": "B 更好",
+      "rationale": "优先保证前行的连续性。",
+      "versions": [
+        {
+          "name": "A",
+          "asset": "rain-a.mp4",
+          "scores": [
+            4,
+            2,
+            3,
+            4,
+            1,
+            2
+          ],
+          "issues": [
+            {
+              "start": 2,
+              "end": 2.2,
+              "level": "明显",
+              "type": "曝光与闪变",
+              "text": "衣服与路面同时突亮，霓虹暗部层次短暂消失。",
+              "box": null,
+              "frame": 2
+            },
+            {
+              "start": 3.6,
+              "end": 4.08,
+              "level": "阻断",
+              "type": "停顿与跳变",
+              "text": "行人和反光一起停住，恢复后位置跳变，破坏连续步态。",
+              "box": [
+                0.38,
+                0.27,
+                0.29,
+                0.65
+              ],
+              "frame": 3.6
+            }
+          ],
+          "verdict": "退回",
+          "reason": "反射线条引向行人，但曝光突变和步态停顿破坏一镜到底的观感。建议回到连续帧版本。",
+          "done": true
+        },
+        {
+          "name": "B",
+          "asset": "rain-b.mp4",
+          "scores": [
+            4,
+            4,
+            3,
+            4,
+            4,
+            5
+          ],
+          "issues": [],
+          "verdict": "通过",
+          "reason": "雨伞轮廓清楚，反光和步态持续变化，暗帽下的面部层次可再提升。",
+          "done": true
+        }
+      ]
+    },
+    {
+      "title": "暮色天鹅",
+      "task": "夕阳下多只天鹅悠然滑行。保留群体关系、湖面倒影和前进方向的空间。",
+      "source": "controlled",
+      "preference": "",
+      "rationale": "",
+      "versions": [
+        {
+          "name": "A",
+          "asset": "lake-a.mp4",
+          "scores": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "issues": [],
+          "verdict": "",
+          "reason": "",
+          "done": false
+        },
+        {
+          "name": "B",
+          "asset": "lake-b.mp4",
+          "scores": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "issues": [],
+          "verdict": "",
+          "reason": "",
+          "done": false
+        }
+      ]
+    }
+  ]
+}

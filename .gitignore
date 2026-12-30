@@ -9,3 +9,4 @@ node_modules/
 FrameCheck-*.json
 FrameCheck-*.csv
 dist/
+originals/
